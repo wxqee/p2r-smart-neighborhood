@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
+const isLoggedIn = ref(false)
+
+// Check login status on route change
+watch(() => router.currentRoute.value, () => {
+  isLoggedIn.value = !!localStorage.getItem('token')
+})
+
 const logout = () => {
   localStorage.clear()
+  isLoggedIn.value = false
   router.push('/login')
 }
 </script>
@@ -37,6 +45,7 @@ const logout = () => {
         </div>
         <div>
           <button 
+            v-if="isLoggedIn"
             @click="logout" 
             class="text-sm px-4 py-2 rounded-full text-slate-600 hover:bg-red-50 hover:text-red-600 transition-all font-medium"
           >
