@@ -37,8 +37,14 @@ public class RegisterServlet extends HttpServlet {
                 return;
             }
 
-            // Invite Code Check
+            // Invite Code & Field Validation
             if ("ADMIN".equals(regRequest.getRole())) {
+                if (regRequest.getEmployeeId() == null || regRequest.getEmployeeId().trim().isEmpty()) {
+                     result.put("code", 400);
+                     result.put("message", "工号不能为空");
+                     JsonUtil.writeJson(resp, result);
+                     return;
+                }
                 if (!ADMIN_INVITE_CODE.equals(regRequest.getInviteCode())) {
                     result.put("code", 403);
                     result.put("message", "管理员邀请码错误");
@@ -46,6 +52,12 @@ public class RegisterServlet extends HttpServlet {
                     return;
                 }
             } else if ("PROVIDER".equals(regRequest.getRole())) {
+                if (regRequest.getServiceType() == null || regRequest.getServiceType().trim().isEmpty()) {
+                     result.put("code", 400);
+                     result.put("message", "服务类型不能为空");
+                     JsonUtil.writeJson(resp, result);
+                     return;
+                }
                 if (!PROVIDER_INVITE_CODE.equals(regRequest.getInviteCode())) {
                     result.put("code", 403);
                     result.put("message", "服务商邀请码错误");
@@ -66,7 +78,18 @@ public class RegisterServlet extends HttpServlet {
         } catch (Exception e) {
             e.printStackTrace();
             result.put("code", 500);
-            result.put("message", "Server Error: " + e.getMessage());
+            String errorMsg = e.getMessage();
+            if (errorMsg.contains("Duplicate entry")) {
+                if (errorMsg.contains("sys_user_admin.employee_id")) {
+                     result.put("message", "注册失败: 该工号已被使用");
+                } else if (errorMsg.contains("sys_user.username")) { // Should be caught by earlier check, but just in case
+                     result.put("message", "注册失败: 用户名已存在");
+                } else {
+                     result.put("message", "注册失败: 数据重复 " + errorMsg);
+                }
+            } else {
+                result.put("message", "服务器内部错误: " + errorMsg);
+            }
         }
 
         JsonUtil.writeJson(resp, result);
