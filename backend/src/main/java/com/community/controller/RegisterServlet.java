@@ -41,14 +41,14 @@ public class RegisterServlet extends HttpServlet {
             if ("ADMIN".equals(regRequest.getRole())) {
                 if (!ADMIN_INVITE_CODE.equals(regRequest.getInviteCode())) {
                     result.put("code", 403);
-                    result.put("message", "Invalid Admin Invite Code");
+                    result.put("message", "管理员邀请码错误");
                     JsonUtil.writeJson(resp, result);
                     return;
                 }
             } else if ("PROVIDER".equals(regRequest.getRole())) {
                 if (!PROVIDER_INVITE_CODE.equals(regRequest.getInviteCode())) {
                     result.put("code", 403);
-                    result.put("message", "Invalid Provider Invite Code");
+                    result.put("message", "服务商邀请码错误");
                     JsonUtil.writeJson(resp, result);
                     return;
                 }
