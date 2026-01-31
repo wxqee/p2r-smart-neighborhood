@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  db-505:
+    image: mysql:8.0
+    container_name: db-505
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: smart_community_505
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data_505:/var/lib/mysql
+    ports:
+      - "50505:3306"
+    networks:
+      - net-505
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb_buffer_pool_size=256M
+
+  backend-505:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend-505
+    ports:
+      - "40505:8080"
+    depends_on:
+      - db-505
+    environment:
+      JDBC_URL: jdbc:mysql://db-505:3306/smart_community_505?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&useUnicode=true&characterEncoding=UTF-8
+      JDBC_USER: root
+      JDBC_PASSWORD: root
+    volumes:
+      # Mount maven repo for faster builds
+      - ~/.m2:/root/.m2
+      # Hot reload support: mount compiled classes
+      # Verify if this path matches local IDE output
+      # - ./backend/target/classes:/usr/local/tomcat/webapps/ROOT/WEB-INF/classes
+    networks:
+      - net-505
+    deploy:
+      resources:
+        limits:
+          memory: 1.5G
+
+  frontend-505:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend-505
+    ports:
+      - "30505:80"
+    volumes:
+      # Mount source for dev mode (if we were using dev server, but we are using nginx build)
+      # For Hot Reload in Dev Mode, we should override command to run 'npm run dev'
+      # But AI Rules require 'docker-compose up' to work immediately.
+      # The standard rule is: Front-end (Web) should support hot reload in docker.
+      # So we should run 'npm run dev' instead of nginx for development?
+      # Rule 11: "Front-end ... use hot reload... in Docker container... unless production package requested"
+      # The prompts says "Build a project...".
+      # Let's support Dev Mode by default as per rule 11.
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - net-505
+    command: npm run dev -- --host
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+networks:
+  net-505:
+    driver: bridge
+
+volumes:
+  db_data_505:
