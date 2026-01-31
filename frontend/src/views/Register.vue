@@ -24,9 +24,30 @@ const roles = [
   { id: 'PROVIDER', label: '维修人员', icon: '🔧' }
 ]
 
+const validate = () => {
+  if (!form.value.username || !form.value.password) return '用户名和密码不能为空'
+  
+  if (form.value.role === 'RESIDENT') {
+    if (!form.value.phone || !form.value.roomNumber) return '请填写完整居民信息 (手机号、房号)'
+  } else if (form.value.role === 'ADMIN') {
+    if (!form.value.employeeId || !form.value.inviteCode) return '请填写完整管理员信息 (工号、邀请码)'
+  } else if (form.value.role === 'PROVIDER') {
+    if (!form.value.serviceType || !form.value.inviteCode) return '请填写完整服务商信息 (服务类型、邀请码)'
+  }
+  return ''
+}
+
 const register = async () => {
   isLoading.value = true
   message.value = ''
+  
+  const error = validate()
+  if (error) {
+    message.value = error
+    isLoading.value = false
+    return
+  }
+
   try {
     const res = await axios.post('/api/register', form.value)
     if (res.data.code === 200) {
