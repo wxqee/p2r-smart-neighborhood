@@ -18,6 +18,7 @@ const login = async () => {
       localStorage.setItem('token', res.data.token)
       localStorage.setItem('role', res.data.role)
       if (res.data.userId) localStorage.setItem('userId', res.data.userId)
+      if (res.data.username) localStorage.setItem('username', res.data.username)
       
       message.value = '欢迎回来!'
       setTimeout(() => router.push('/'), 800)
@@ -35,8 +36,11 @@ const fastLogin = (role: string) => {
   if (role === 'ADMIN') {
     form.value.username = 'admin'
     form.value.password = '123456'
-  } else {
+  } else if (role === 'RESIDENT') {
     form.value.username = 'resident1'
+    form.value.password = '123456'
+  } else if (role === 'PROVIDER') {
+    form.value.username = 'provider1'
     form.value.password = '123456'
   }
 }
@@ -94,12 +98,12 @@ const fastLogin = (role: string) => {
             <!-- Fast Login -->
             <div class="mt-4 pt-4 border-t border-gray-100/50">
               <p class="text-xs text-center text-gray-400 mb-3">⬇️ 一键填表 (测试用)</p>
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-3 gap-2">
                 <button 
                   @click="fastLogin('ADMIN')"
                   class="group relative text-xs py-2 rounded-lg border border-purple-100 bg-purple-50 text-purple-600 hover:bg-purple-100 transition-colors font-medium flex items-center justify-center gap-1"
                 >
-                  🛡️ 管理员
+                  🛡️ 管理
                   <!-- Tooltip -->
                   <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max px-3 py-1.5 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl z-20">
                     <div class="font-mono">admin / 123456</div>
@@ -114,6 +118,17 @@ const fastLogin = (role: string) => {
                   <!-- Tooltip -->
                   <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max px-3 py-1.5 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl z-20">
                      <div class="font-mono">resident1 / 123456</div>
+                     <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
+                  </div>
+                </button>
+                <button 
+                  @click="fastLogin('PROVIDER')"
+                  class="group relative text-xs py-2 rounded-lg border border-blue-100 bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors font-medium flex items-center justify-center gap-1"
+                >
+                  🔧 维修
+                  <!-- Tooltip -->
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max px-3 py-1.5 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl z-20">
+                     <div class="font-mono">provider1 / 123456</div>
                      <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
                   </div>
                 </button>

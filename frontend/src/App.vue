@@ -3,11 +3,30 @@ import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
-const isLoggedIn = ref(false)
+const isLoggedIn = ref(!!localStorage.getItem('token'))
+const userInfo = ref({
+  username: localStorage.getItem('username') || '',
+  role: localStorage.getItem('role') || ''
+})
+
+const roleMap: Record<string, string> = {
+  'ADMIN': '管理员',
+  'RESIDENT': '居民',
+  'PROVIDER': '服务商'
+}
+
+const getRoleName = (role: string) => roleMap[role] || role
 
 // Check login status on route change
 watch(() => router.currentRoute.value, () => {
-  isLoggedIn.value = !!localStorage.getItem('token')
+  const token = localStorage.getItem('token')
+  isLoggedIn.value = !!token
+  if (token) {
+    userInfo.value = {
+      username: localStorage.getItem('username') || '',
+      role: localStorage.getItem('role') || ''
+    }
+  }
 })
 
 const logout = () => {
@@ -43,7 +62,16 @@ const logout = () => {
             </router-link>
           </nav>
         </div>
-        <div>
+        <div class="flex items-center gap-4">
+          <div v-if="isLoggedIn" class="hidden sm:flex items-center mr-4">
+             <div class="relative group cursor-default">
+                <span class="text-sm font-bold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">{{ userInfo.username }}</span>
+                <!-- Corner Badge -->
+                <span class="absolute -top-2 -right-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow-sm scale-90 leading-tight z-10 border border-white">
+                  {{ getRoleName(userInfo.role) }}
+                </span>
+             </div>
+          </div>
           <button 
             v-if="isLoggedIn"
             @click="logout" 
@@ -51,6 +79,13 @@ const logout = () => {
           >
             退出登录
           </button>
+          <router-link 
+            v-else
+            to="/login"
+            class="text-sm px-6 py-2 rounded-full bg-indigo-600 text-white hover:bg-indigo-700 transition-all font-medium shadow-md hover:shadow-lg"
+          >
+            登录
+          </router-link>
         </div>
       </div>
     </header>

@@ -35,6 +35,7 @@ public class LoginServlet extends HttpServlet {
                 result.put("token", "fake-jwt-token-" + user.getId()); // In real world use JWT lib
                 result.put("role", user.getRole());
                 result.put("userId", user.getId());
+                result.put("username", user.getUsername());
             } else {
                 result.put("code", 401);
                 result.put("message", "用户名或密码错误");
